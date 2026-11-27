@@ -75,3 +75,23 @@ jobs:
           path: .
       - name: Execute performance test
         run: bash ci/performance-test.sh
+  Snyk-test:
+    runs-on: ubuntu-latest
+    needs: Build
+    steps:
+      - name: Download code
+        uses: actions/download-artifact@v4
+        with:
+          name: code
+          path: .
+      - name: Download snyk
+        run: |
+          curl https://static.snyk.io/cli/latest/snyk-linux -o snyk
+          chmod +x ./snyk
+          mv ./snyk /usr/local/bin/
+      - name: Authenticate snyk
+        run: snyk auth ${{ secrets.SNYK_API_TOKEN }}
+      - name: Test dependencies
+        run: snyk test --all-projects --org=df2bc196-8276-41c5-86cc-a663e473e41d
+      - name: Test source code
+        run: snyk code test --org=df2bc196-8276-41c5-86cc-a663e473e41d
